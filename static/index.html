@@ -1,108 +1,128 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Krypta - Caesar Cipher Tool</title>
-    <meta name="description" content="Krypta is a secure web utility to encrypt and decrypt messages using the Caesar Cipher technique.">
-    <!-- Google Fonts -->
+    <title>Cipher Studio</title>
+    <!-- Google Fonts: Manrope -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS -->
     <link rel="stylesheet" href="/static/style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
-    <div class="grid-overlay"></div>
-
-    <div class="container">
+    <div class="app-container">
         <!-- Header -->
         <header class="app-header">
-            <div class="logo-area">
-                <span class="logo-icon">//</span>
-                <h1>KRYPTA <span class="accent-text">Caesar Cipher</span></h1>
+            <div class="header-left">
+                <div class="logo-icon"><i data-lucide="lock"></i></div>
+                <div class="logo-text">
+                    <h1>Cipher Studio</h1>
+                    <p>Simple Text Transformation Tool</p>
+                </div>
             </div>
-            <div class="status-panel">
-                <span class="status-dot pulsing"></span>
-                <span class="status-text">SECURE LINK ESTABLISHED</span>
+            <div class="header-right">
+                <button id="theme-toggle" class="icon-button" title="Toggle Theme"><i data-lucide="moon"></i></button>
+                <button class="icon-button" title="Settings"><i data-lucide="settings"></i></button>
             </div>
         </header>
 
-        <!-- Main Cryptographic Workstation (IPO Model) -->
-        <main class="workstation">
+        <!-- Message Workspace -->
+        <section class="card workspace-card" id="drop-zone">
+            <div class="card-header">
+                <h2>Message Workspace</h2>
+                <div class="header-actions">
+                    <button id="paste-btn" class="text-button"><i data-lucide="clipboard"></i> Paste</button>
+                    <button id="reset-workspace-btn" class="text-button text-danger"><i data-lucide="trash-2"></i> Reset</button>
+                </div>
+            </div>
+            <div class="workspace-body">
+                <textarea id="input-text" placeholder="Type or paste your message... You can also drag & drop a .txt file here."></textarea>
+            </div>
+            <div class="card-footer">
+                <div class="counters">
+                    <span id="word-counter">0 words</span>
+                    <span class="dot-separator">•</span>
+                    <span id="char-counter">0 chars</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Shift Settings -->
+        <section class="card settings-card">
+            <div class="card-header">
+                <h2>Rotation Level</h2>
+                <div class="value-indicator" id="rotation-display">3</div>
+            </div>
+            <div class="slider-container">
+                <button id="rot-dec" class="icon-button"><i data-lucide="minus"></i></button>
+                <input type="range" id="shift-key" min="-25" max="25" value="3" class="modern-slider">
+                <button id="rot-inc" class="icon-button"><i data-lucide="plus"></i></button>
+            </div>
+        </section>
+
+        <!-- Action Buttons -->
+        <section class="action-grid">
+            <button id="encrypt-btn" class="btn btn-primary"><i data-lucide="lock"></i> Encode Message</button>
+            <button id="decrypt-btn" class="btn btn-secondary"><i data-lucide="unlock"></i> Decode Message</button>
             
-            <!-- INPUT ZONE -->
-            <section class="panel ipo-zone" id="input-zone">
-                <div class="panel-header">
-                    <span class="panel-number">01</span>
-                    <h2>Input Text</h2>
-                    <span class="panel-type-tag">Plaintext / Ciphertext</span>
-                </div>
-                <div class="panel-body">
-                    <label for="input-text" class="sr-only">Input Text</label>
-                    <textarea id="input-text" placeholder="Enter text here..." autocomplete="off"></textarea>
-                    <div class="panel-footer">
-                        <span id="char-counter">Chars: 0</span>
-                        <button type="button" id="clear-btn" class="text-btn">Clear Input</button>
-                    </div>
-                </div>
-            </section>
+            <button id="copy-result-btn" class="btn btn-outline"><i data-lucide="copy"></i> Copy Result</button>
+            <button id="swap-btn" class="btn btn-outline"><i data-lucide="arrow-right-left"></i> Swap Text</button>
+            
+            <button id="download-btn" class="btn btn-outline"><i data-lucide="download"></i> Download</button>
+            <button id="share-btn" class="btn btn-outline"><i data-lucide="share-2"></i> Share</button>
+        </section>
 
-            <!-- PROCESS ZONE -->
-            <section class="panel ipo-zone" id="process-zone">
-                <div class="panel-header">
-                    <span class="panel-number">02</span>
-                    <h2>Shift Key & Actions</h2>
-                    <span class="panel-type-tag">Process</span>
+        <!-- Result Preview -->
+        <section class="card result-card">
+            <div class="card-header">
+                <h2>Result Preview</h2>
+                <div class="header-actions">
+                    <button id="result-copy" class="icon-button" title="Copy"><i data-lucide="copy"></i></button>
+                    <button id="result-download" class="icon-button" title="Download"><i data-lucide="download"></i></button>
+                    <button id="result-expand" class="icon-button" title="Expand"><i data-lucide="maximize-2"></i></button>
                 </div>
-                <div class="panel-body process-controls">
-                    <div class="key-control">
-                        <label for="shift-key" class="control-label">Shift Key (n):</label>
-                        <div class="number-input-wrapper">
-                            <button type="button" class="key-adjust-btn" id="key-dec" aria-label="Decrease key">-</button>
-                            <input type="number" id="shift-key" value="3" min="-9999" max="9999" step="1" required>
-                            <button type="button" class="key-adjust-btn" id="key-inc" aria-label="Increase key">+</button>
-                        </div>
-                    </div>
+            </div>
+            <div class="result-body">
+                <div id="output-text" class="result-content" placeholder="Result will appear here..."></div>
+            </div>
+        </section>
 
-                    <div class="action-buttons">
-                        <button type="button" class="btn btn-encrypt" id="encrypt-btn">
-                            <span class="btn-glow"></span>
-                            <span class="btn-text">[ ENCRYPT ]</span>
-                        </button>
-                        <button type="button" class="btn btn-decrypt" id="decrypt-btn">
-                            <span class="btn-glow"></span>
-                            <span class="btn-text">[ DECRYPT ]</span>
-                        </button>
-                    </div>
-
-                    <div class="diagnostic-screen">
-                        <div class="screen-row"><span class="label">Status:</span> <span id="diag-status" class="value text-success">IDLE</span></div>
-                        <div class="screen-row"><span class="label">Algorithm:</span> <span class="value">Caesar Cipher</span></div>
-                        <div class="screen-row"><span class="label">Mode:</span> <span id="diag-mode" class="value">NONE</span></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- OUTPUT ZONE -->
-            <section class="panel ipo-zone" id="output-zone">
-                <div class="panel-header">
-                    <span class="panel-number">03</span>
-                    <h2>Output Result</h2>
-                    <span class="panel-type-tag">Result Data</span>
-                </div>
-                <div class="panel-body">
-                    <label for="output-text" class="sr-only">Output Result</label>
-                    <textarea id="output-text" readonly placeholder="Result will appear here..."></textarea>
-                    <div class="panel-footer">
-                        <span id="output-status">READY</span>
-                        <button type="button" id="copy-btn" class="text-btn">Copy to Clipboard</button>
-                    </div>
-                </div>
-            </section>
-
-        </main>
+        <!-- Activity Summary -->
+        <section class="activity-summary">
+            <div class="summary-item">
+                <span class="label">Type</span>
+                <span class="value" id="sum-type">--</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Rotation</span>
+                <span class="value" id="sum-rotation">--</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Chars</span>
+                <span class="value" id="sum-chars">0</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Time</span>
+                <span class="value" id="sum-time">0ms</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Updated</span>
+                <span class="value" id="sum-updated">--</span>
+            </div>
+        </section>
     </div>
 
+    <!-- Toast Notification Container -->
+    <div id="toast-container"></div>
+
     <script src="/static/app.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
 </body>
 </html>
